@@ -291,8 +291,16 @@
             { id: 'c7', team: '찰리', name: '한국인', records: {} }
         ];
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'allens-league';
+        const firebaseConfig = {
+            apiKey: "AIzaSyBr_5XBXbiQCZNbTevrCjXW7v-tWnWELSA",
+            authDomain: "allens-league.firebaseapp.com",
+            projectId: "allens-league",
+            storageBucket: "allens-league.firebasestorage.app",
+            messagingSenderId: "926976597406",
+            appId: "1:926976597406:web:381919b18094905e7b4a8f",
+            measurementId: "G-KNJYG8BGQ6"
+        };
 
         let db = null;
         let auth = null;
