@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>59차 리그 ABL 자유투 기록지</title>
+    <title>ABL 자유투 기록지</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Noto Sans KR & Inter -->
@@ -48,8 +48,18 @@
                     <i data-lucide="trophy" class="w-6 h-6 text-white"></i>
                 </div>
                 <div>
-                    <h1 class="text-xl sm:text-2xl font-black tracking-tight">59차 리그 ABL 자유투 기록지</h1>
-                    <p class="text-xs sm:text-sm text-slate-400 flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-black tracking-tight">ABL 자유투 기록지</h1>
+                        <div class="flex items-center gap-1.5 bg-slate-800 px-2 py-1 rounded-lg border border-slate-700">
+                            <select id="seasonSelect" onchange="switchSeason(this.value)" class="bg-slate-800 text-orange-400 text-xs sm:text-sm font-bold focus:outline-none cursor-pointer">
+                                <!-- JS 동적 생성 -->
+                            </select>
+                            <button onclick="openNextSeasonModal()" class="text-[11px] sm:text-xs bg-orange-600/20 hover:bg-orange-600/40 text-orange-300 border border-orange-500/40 px-2 py-0.5 rounded font-bold transition whitespace-nowrap" title="현재 차수를 저장하고 새 차수 시작">
+                                + 다음 차수
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400 flex items-center gap-2 mt-0.5">
                         <span>성공/시도 횟수 입력 시 성공률 및 순위 자동 계산</span>
                         <span id="syncStatus" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-amber-300 border border-slate-700">
                             <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> 연결 중...
@@ -255,6 +265,56 @@
         <span id="toastMsg">저장되었습니다.</span>
     </div>
 
+    <!-- 다음 차수 생성 모달 -->
+    <div id="nextSeasonModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center shrink-0">
+                <h3 class="text-lg font-bold flex items-center gap-2">
+                    <i data-lucide="calendar-plus" class="w-5 h-5 text-orange-500"></i> 다음 차수 시작 & 명단 편집
+                </h3>
+                <button onclick="closeModal('nextSeasonModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="createNextSeason(event)" class="p-6 space-y-4 overflow-y-auto flex-1">
+                <p class="text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200 leading-relaxed">
+                    현재 차수(<strong id="currentSeasonLabel">59차</strong>)의 기록과 명단은 그대로 저장됩니다. 아래에서 <strong>새 차수의 선수 명단</strong>을 수정한 뒤 생성하세요.
+                </p>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">새 차수 이름</label>
+                    <input type="text" id="newSeasonName" required placeholder="예: 60차" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                </div>
+
+                <!-- 새 차수 선수 명단 편집 영역 -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="bg-slate-100 px-3 py-2 flex justify-between items-center border-b border-slate-200">
+                        <span class="text-xs font-bold text-slate-700">새 차수 선수 명단 (<span id="draftRosterCount">0</span>명)</span>
+                        <span class="text-[11px] text-slate-500">팀 변경 · 이름 수정 · 삭제 가능</span>
+                    </div>
+                    <!-- 신규 선수 빠른 추가 -->
+                    <div class="p-2 bg-orange-50/60 border-b border-slate-200 flex gap-1.5">
+                        <select id="draftNewTeam" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white focus:outline-none">
+                            <option value="알파">알파</option>
+                            <option value="브라보">브라보</option>
+                            <option value="찰리">찰리</option>
+                        </select>
+                        <input type="text" id="draftNewName" placeholder="새 선수 이름" onkeydown="if(event.key==='Enter'){event.preventDefault();addDraftPlayer();}" class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                        <button type="button" onclick="addDraftPlayer()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg whitespace-nowrap">
+                            + 추가
+                        </button>
+                    </div>
+                    <!-- 선수 목록 -->
+                    <div id="draftRosterList" class="divide-y divide-slate-100 max-h-60 overflow-y-auto p-1 bg-white">
+                        <!-- JS 동적 생성 -->
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('nextSeasonModal')" class="px-4 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100">취소</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg text-sm font-bold bg-orange-600 text-white hover:bg-orange-500 shadow-md">생성하고 이동</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -305,8 +365,140 @@
         let db = null;
         let auth = null;
         let currentUser = null;
-        let players = JSON.parse(JSON.stringify(DEFAULT_PLAYERS));
+        // 차수(시즌)별 데이터 구조: { "59차": [ ...players ], "60차": [ ...players ] }
+        let seasons = {
+            '59차': JSON.parse(JSON.stringify(DEFAULT_PLAYERS))
+        };
+        let currentSeason = '59차';
+        let players = seasons[currentSeason];
         let currentTab = 'ranking';
+        let draftRoster = [];
+
+        function syncPlayersRef() {
+            if (!seasons[currentSeason]) {
+                seasons[currentSeason] = [];
+            }
+            players = seasons[currentSeason];
+        }
+
+        function renderSeasonSelector() {
+            const select = document.getElementById('seasonSelect');
+            if (!select) return;
+            const keys = Object.keys(seasons);
+            select.innerHTML = keys.map(k => `<option value="${k}" ${k === currentSeason ? 'selected' : ''}>${k} 리그</option>`).join('');
+        }
+
+        function switchSeason(seasonName) {
+            if (!seasons[seasonName]) return;
+            currentSeason = seasonName;
+            syncPlayersRef();
+            renderAll();
+            showToast(`${seasonName} 기록지로 전환되었습니다.`);
+        }
+
+        function openNextSeasonModal() {
+            document.getElementById('currentSeasonLabel').textContent = currentSeason;
+            // 현재 차수에서 숫자 추출해 자동으로 +1 제안 (예: 59차 -> 60차)
+            const match = currentSeason.match(/\d+/);
+            const nextName = match ? `${parseInt(match[0], 10) + 1}차` : '';
+            document.getElementById('newSeasonName').value = nextName;
+            document.getElementById('draftNewName').value = '';
+
+            // 현재 차수의 선수 명단을 임시 편집용 배열로 복사
+            draftRoster = (seasons[currentSeason] || []).map(p => ({
+                id: p.id,
+                team: p.team,
+                name: p.name
+            }));
+            renderDraftRoster();
+
+            const modal = document.getElementById('nextSeasonModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+            document.getElementById('newSeasonName').focus();
+        }
+
+        function renderDraftRoster() {
+            const listEl = document.getElementById('draftRosterList');
+            const countEl = document.getElementById('draftRosterCount');
+            if (!listEl || !countEl) return;
+
+            countEl.textContent = draftRoster.length;
+            if (draftRoster.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">등록된 선수가 없습니다. 위에서 선수를 추가해 주세요.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = draftRoster.map((p, idx) => `
+                <div class="flex items-center gap-1.5 px-2 py-1.5 hover:bg-slate-50 rounded-lg">
+                    <select onchange="updateDraftPlayer(${idx}, 'team', this.value)" class="border border-slate-200 rounded px-1.5 py-1 text-xs bg-white font-semibold focus:outline-none">
+                        <option value="알파" ${p.team === '알파' ? 'selected' : ''}>알파</option>
+                        <option value="브라보" ${p.team === '브라보' ? 'selected' : ''}>브라보</option>
+                        <option value="찰리" ${p.team === '찰리' ? 'selected' : ''}>찰리</option>
+                    </select>
+                    <input type="text" value="${p.name.replace(/"/g, '&quot;')}" onchange="updateDraftPlayer(${idx}, 'name', this.value)" class="flex-1 border border-slate-200 rounded px-2 py-1 text-xs font-bold text-slate-800 focus:ring-1 focus:ring-orange-500 focus:outline-none">
+                    <button type="button" onclick="removeDraftPlayer(${idx})" class="text-slate-400 hover:text-red-600 p-1 rounded hover:bg-red-50 transition" title="명단에서 제외">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function updateDraftPlayer(index, field, value) {
+            if (!draftRoster[index]) return;
+            draftRoster[index][field] = field === 'name' ? value.trim() : value;
+        }
+
+        function removeDraftPlayer(index) {
+            draftRoster.splice(index, 1);
+            renderDraftRoster();
+        }
+
+        function addDraftPlayer() {
+            const team = document.getElementById('draftNewTeam').value;
+            const nameInput = document.getElementById('draftNewName');
+            const name = nameInput.value.trim();
+            if (!name) return;
+
+            draftRoster.push({
+                id: 'p_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                team,
+                name
+            });
+            nameInput.value = '';
+            renderDraftRoster();
+            const listEl = document.getElementById('draftRosterList');
+            listEl.scrollTop = listEl.scrollHeight;
+            nameInput.focus();
+        }
+
+        function createNextSeason(e) {
+            e.preventDefault();
+            const newName = document.getElementById('newSeasonName').value.trim();
+            if (!newName) return;
+            if (seasons[newName]) {
+                showToast(`'${newName}' 차수가 이미 존재합니다.`);
+                return;
+            }
+            // 편집된 명단(빈 이름 제외)으로 새 차수 생성, 기록은 빈 객체로 초기화
+            const newPlayers = draftRoster
+                .filter(p => p.name && p.name.trim().length > 0)
+                .map(p => ({
+                    id: p.id,
+                    team: p.team,
+                    name: p.name.trim(),
+                    records: {}
+                }));
+            seasons[newName] = newPlayers;
+            currentSeason = newName;
+            syncPlayersRef();
+            saveData();
+            closeModal('nextSeasonModal');
+            renderAll();
+            showToast(`${newName} 기록지가 생성되었습니다! (총 ${newPlayers.length}명)`);
+        }
 
         // 연결 상태 UI 업데이트
         function updateSyncStatus(state, text) {
@@ -349,11 +541,23 @@
                 onSnapshot(dataDocRef, async (snap) => {
                     if (snap.exists()) {
                         const data = snap.data();
-                        if (Array.isArray(data.players)) {
-                            players = data.players;
+                        if (data.seasons && typeof data.seasons === 'object') {
+                            seasons = data.seasons;
+                            if (data.currentSeason && seasons[data.currentSeason]) {
+                                currentSeason = data.currentSeason;
+                            } else {
+                                currentSeason = Object.keys(seasons)[0] || '59차';
+                            }
+                            syncPlayersRef();
+                        } else if (Array.isArray(data.players)) {
+                            // 기존 단일 차수 데이터 -> 59차로 자동 마이그레이션
+                            seasons = { '59차': data.players };
+                            currentSeason = '59차';
+                            syncPlayersRef();
+                            await saveData();
                         }
                     } else {
-                        // 최초 접속 시 초기 사진 데이터를 클라우드에 업로드
+                        // 최초 접속 시 초기 사진 데이터를 59차로 클라우드에 업로드
                         await saveData();
                     }
                     updateSyncStatus('online', '실시간 동기화됨');
@@ -368,13 +572,15 @@
             }
         }
 
-        // 클라우드에 전체 선수 기록 저장
+        // 클라우드에 전체 차수 및 선수 기록 저장
         async function saveData() {
             if (!db || !currentUser) return;
             try {
+                seasons[currentSeason] = players;
                 const dataDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'freethrow_state', 'main');
                 await setDoc(dataDocRef, {
-                    players: players,
+                    seasons: seasons,
+                    currentSeason: currentSeason,
                     updatedAt: Date.now()
                 });
             } catch (err) {
@@ -407,6 +613,7 @@
         }
 
         function renderAll() {
+            renderSeasonSelector();
             renderSummary();
             renderCurrentView();
         }
@@ -774,10 +981,11 @@
             // alert/confirm 대신 간단한 인라인 확인 처리
             const btn = event.currentTarget;
             if (btn.dataset.confirmed === 'true') {
-                players = JSON.parse(JSON.stringify(DEFAULT_PLAYERS));
+                seasons[currentSeason] = JSON.parse(JSON.stringify(DEFAULT_PLAYERS));
+                syncPlayersRef();
                 saveData();
                 renderAll();
-                showToast('사진 기준 초기 데이터로 복원되었습니다.');
+                showToast(`${currentSeason} 기록이 사진 기준 초기 데이터로 복원되었습니다.`);
                 btn.dataset.confirmed = 'false';
                 btn.innerHTML = `<i data-lucide="rotate-ccw" class="w-4 h-4"></i> 초기화`;
                 lucide.createIcons();
@@ -809,10 +1017,10 @@
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = `ABL_59차_자유투기록_${new Date().toISOString().slice(0,10)}.csv`;
+            link.download = `ABL_${currentSeason}_자유투기록_${new Date().toISOString().slice(0,10)}.csv`;
             link.click();
             URL.revokeObjectURL(url);
-            showToast('엑셀(CSV) 파일이 다운로드되었습니다.');
+            showToast(`${currentSeason} 엑셀(CSV) 파일이 다운로드되었습니다.`);
         }
 
         function showToast(msg) {
@@ -836,6 +1044,12 @@
         window.closeModal = closeModal;
         window.resetToDefaultConfirm = resetToDefaultConfirm;
         window.exportToCSV = exportToCSV;
+        window.switchSeason = switchSeason;
+        window.openNextSeasonModal = openNextSeasonModal;
+        window.createNextSeason = createNextSeason;
+        window.updateDraftPlayer = updateDraftPlayer;
+        window.removeDraftPlayer = removeDraftPlayer;
+        window.addDraftPlayer = addDraftPlayer;
     </script>
 </body>
 </html>
